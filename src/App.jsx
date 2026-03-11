@@ -1,17 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BookOpen, RefreshCw, ChevronRight, Play, FastForward, RotateCcw, Volume2, VolumeX, Save, Activity, Wind, FileText, Lock, Feather, Archive, X, Map, FileWarning, Book as BookIcon } from 'lucide-react';
+import { BookOpen, RefreshCw, ChevronRight, Play, FastForward, RotateCcw, Volume2, VolumeX, Save, Activity, Wind, FileText, Lock, Feather, Archive, X, Map, FileWarning } from 'lucide-react';
 
 // =====================================================================
-// 🎵 SISTEM PENGATURAN AUDIO & TEMPO OTOMATIS (SUPER MUDAH) 🎵
+// 🎵 SISTEM PENGATURAN AUDIO & TEMPO OTOMATIS
+// Dioptimalkan: Kecepatan ketik (typingSpeed) diperlambat sedikit agar 
+// menghemat memori RAM dan GPU saat re-render animasi teks.
 // =====================================================================
 const AUDIO_CONFIG = {
   bgm: {
-    main:       { url: "", volume: 0.4, tempo: 1.0, typingSpeed: 20 },
-    authentic:  { url: "", volume: 0.5, tempo: 1.0, typingSpeed: 25 },
-    love_will:  { url: "", volume: 0.5, tempo: 1.0, typingSpeed: 22 },
-    loss:       { url: "", volume: 0.6, tempo: 0.8, typingSpeed: 35 },
-    daimonic:   { url: "", volume: 0.6, tempo: 1.3, typingSpeed: 10 },
+    main:       { url: "", volume: 0.4, tempo: 1.0, typingSpeed: 35 },
+    authentic:  { url: "", volume: 0.5, tempo: 1.0, typingSpeed: 40 },
+    love_will:  { url: "", volume: 0.5, tempo: 1.0, typingSpeed: 35 },
+    loss:       { url: "", volume: 0.6, tempo: 0.8, typingSpeed: 50 },
+    daimonic:   { url: "", volume: 0.6, tempo: 1.3, typingSpeed: 25 },
   },
   sfx: {
     blip:   { url: "", volume: 0.15, tempo: 1.0 },
@@ -36,7 +38,6 @@ const conceptsDict = {
   "Love and Will": { title: "LOG #11: Penyatuan Love & Will", desc: "Prognosis: Kematangan P akan tercapai jika ia mampu menyatukan Cinta dan Kehendak. Mencintai tanpa mau dikendalikan, dan berkehendak tanpa memanipulasi orang lain." }
 };
 
-// --- DAFTAR SELURUH ENDING (MAIN & SMALL) ---
 const endingsList = [
   { id: "ending_authentic", title: "Fajar Eksistensial", type: "Main" },
   { id: "ending_love_will", title: "Penyatuan Love & Will", type: "Main" },
@@ -49,7 +50,6 @@ const endingsList = [
   { id: "early_end_coward", title: "Pelarian Medis", type: "Small" }
 ];
 
-// --- ASSET VISUAL ---
 const visuals = {
   bg: {
     room_dark: "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=1920&q=80",
@@ -69,7 +69,6 @@ const visuals = {
   }
 };
 
-// --- ALUR CERITA ---
 const story = {
   awakening: {
     bgImage: visuals.bg.office_clean, characterImage: visuals.chars.drMay, theme: "main",
@@ -94,8 +93,6 @@ const story = {
       { text: "Tarik selimut. Biarkan dunia hancur. Aku akan tidur selamanya.", next: "early_end_apathy", statChanges: { autonomy: -20, anxiety: -20 } }
     ]
   },
-
-  // --- RUTE 1: NICOLE ---
   route_nicole_1: {
     bgImage: visuals.bg.room_dark, characterImage: null, theme: "loss",
     character: "Narator",
@@ -138,8 +135,6 @@ const story = {
     text: "Jika itu pilihanmu, aku tidak bisa memaksamu. Tapi ingatlah, setiap kali kau kembali kepadanya, kau membunuh sebagian dari jiwamu sendiri.",
     choices: [{ text: "[Tuju Konklusi Analisis]", next: "ending_paralysis" }]
   },
-
-  // --- RUTE 2: KESUNYIAN ---
   route_isolate_1: {
     bgImage: visuals.bg.room_dark, characterImage: visuals.chars.philip, theme: "authentic",
     character: "Philip (Monolog Batin)",
@@ -173,8 +168,6 @@ const story = {
     text: "Benar. Berdirilah di atas kedua kakimu sendiri. Saat kau tidak lagi takut pada kesendirian, kau tak akan pernah bisa diperbudak oleh siapapun lagi.",
     choices: [{ text: "[Tuju Konklusi Analisis]", next: "ending_authentic" }]
   },
-
-  // --- RUTE 3: DIGITAL VACUUM ---
   route_digital_1: {
     bgImage: visuals.bg.digital, characterImage: visuals.chars.philip, theme: "daimonic",
     character: "Philip (Monolog Batin)",
@@ -202,8 +195,6 @@ const story = {
       { text: "Tidak. Di sana aku adalah dewa. Aku akan terus mengejar 'clout'.", next: "ending_digital" }
     ]
   },
-
-  // --- RUTE 4: POWERLESSNESS ---
   route_power_1: {
     bgImage: visuals.bg.city, characterImage: visuals.chars.philip, theme: "daimonic",
     character: "Philip (Monolog Batin)",
@@ -231,10 +222,6 @@ const story = {
       { text: "Omong kosong! Kekuasaan adalah segalanya. Aku akan membeli kebahagiaanku.", next: "ending_power" }
     ]
   },
-
-  // =====================================================================
-  // KUMPULAN ENDING (MAIN & SMALL)
-  // =====================================================================
   early_end_apathy: {
     isEnding: true,
     bgImage: visuals.bg.room_dark, characterImage: visuals.chars.narrator, theme: "loss",
@@ -300,9 +287,6 @@ const story = {
   }
 };
 
-// =====================================================================
-// AUDIO ENGINE (FILE-BASED + SYNTH FALLBACK)
-// =====================================================================
 let audioCtx = null;
 let activeBgmElement = null; 
 let isEngineMuted = false;
@@ -445,7 +429,7 @@ const playBGM = (theme) => {
     activeBgmElement.volume = config.volume;
     activeBgmElement.playbackRate = config.tempo;
     activeBgmElement.muted = isEngineMuted;
-    activeBgmElement.play().catch(e => console.log("Audio BGM Play Failed (Usually browser policy):", e));
+    activeBgmElement.play().catch(e => console.log("Audio BGM Play Failed:", e));
   } else {
     playSynthBGM(theme, config.volume, config.tempo);
   }
@@ -466,7 +450,6 @@ const playSFX = (type) => {
   }
 };
 
-// --- FRAMER MOTION VARIANTS ---
 const fadeVariants = {
   hidden: { opacity: 0, y: 10 },
   show: { opacity: 1, y: 0, transition: { duration: 1.2, ease: "easeOut" } }
@@ -512,12 +495,13 @@ export default function App() {
   const typingIntervalRef = useRef(null);
   const scene = story[currentScene] || story.intro_1;
 
+  // OPTIMALISASI: Menghapus backdrop-brightness dan blur extreme yang bikin frame-drop
   const getOverlayClass = (theme) => {
     switch(theme) {
-      case 'authentic': return "bg-[#eaddcf]/5 backdrop-brightness-110 backdrop-contrast-110";
-      case 'love_will': return "bg-[#d4af37]/5 mix-blend-overlay";
-      case 'loss': return "bg-[#050505]/95 grayscale backdrop-blur-md";
-      case 'daimonic': return "bg-[#7a1010]/30 mix-blend-multiply";
+      case 'authentic': return "bg-[#eaddcf]/5";
+      case 'love_will': return "bg-[#d4af37]/5";
+      case 'loss': return "bg-[#050505]/90";
+      case 'daimonic': return "bg-[#7a1010]/30";
       default: return "bg-gradient-to-t from-[#030303] via-[#030303]/80 to-[#030303]/40";
     }
   };
@@ -602,7 +586,7 @@ export default function App() {
     
     if (typingIntervalRef.current) clearInterval(typingIntervalRef.current);
 
-    const configSpeed = AUDIO_CONFIG.bgm[scene.theme]?.typingSpeed || 20;
+    const configSpeed = AUDIO_CONFIG.bgm[scene.theme]?.typingSpeed || 35;
 
     typingIntervalRef.current = setInterval(() => {
       setDisplayedText(fullText.slice(0, i + 1));
@@ -664,17 +648,17 @@ export default function App() {
     setActiveArchiveModal(story[endingId]);
   };
 
+  // OPTIMALISASI: SVG diganti dengan image statis yang ukurannya sangat kecil, mencegah HP lag saat scroll
   const FilmGrain = () => (
-    <div className="pointer-events-none absolute inset-0 z-50 opacity-[0.04] mix-blend-overlay" 
-         style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.75%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")'}}>
+    <div className="pointer-events-none absolute inset-0 z-50 opacity-[0.05]" 
+         style={{backgroundImage: 'url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyBAMAAADsEZWCAAAAGFBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATCbrcAAAACHRSTlMA/////////9/3b+MAAAAlSURBVDjLxY3BDQAwEAMw9L90BqH2cK/k1ETVVd3VdXd393T3Hxc/AR12L7yAAAAAAElFTkSuQmCC")', backgroundRepeat: 'repeat'}}>
     </div>
   );
 
-  // --- LAYAR AWAL ---
   if (!hasStarted) {
     return (
-      <div className="min-h-screen bg-[#030303] flex flex-col items-center justify-center relative overflow-hidden text-[#eaddcf] p-6 font-serif">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center opacity-20 grayscale blur-sm"></div>
+      <div className="min-h-screen bg-[#030303] flex flex-col items-center justify-center relative overflow-hidden text-[#eaddcf] p-6 font-serif" style={{ WebkitTransform: 'translateZ(0)' }}>
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1920&q=80')] bg-cover bg-center opacity-20 grayscale"></div>
         <div className="absolute inset-0 bg-gradient-to-b from-[#030303]/60 via-[#030303]/90 to-[#030303]"></div>
         <FilmGrain />
         
@@ -726,25 +710,23 @@ export default function App() {
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.5); }
       `}</style>
 
-      {/* ========================================================= */}
-      {/* AREA KIRI: VISUAL NOVEL (TRUE FULL-SCREEN SCROLL) */}
-      {/* ========================================================= */}
-      <div className="relative w-full md:w-[70%] lg:w-[75%] min-h-[100dvh] md:h-screen md:overflow-y-auto custom-scrollbar flex flex-col z-10">
+      {/* OPTIMALISASI: Menambahkan transform GPU rendering untuk scroll mulus di Mobile */}
+      <div className="relative w-full md:w-[70%] lg:w-[75%] min-h-[100dvh] md:h-screen md:overflow-y-auto custom-scrollbar flex flex-col z-10" style={{ WebkitOverflowScrolling: 'touch', transform: 'translateZ(0)' }}>
         
         <div className="absolute inset-0 z-0 pointer-events-none">
           <div className="sticky top-0 w-full h-[100dvh] md:h-screen overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.div 
                 key={scene.bgImage + scene.theme} 
-                initial={{ opacity: 0, filter: "blur(5px)", scale: 1.02 }}
-                animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+                initial={{ opacity: 0, scale: 1.02 }}
+                animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 2.5, ease: "easeInOut" }}
+                transition={{ duration: 1.5, ease: "easeInOut" }}
                 className="absolute inset-0 bg-cover bg-center"
                 style={{ backgroundImage: `url(${scene.bgImage})` }}
               >
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-[#030303]/60 to-[#030303] opacity-90"></div>
-                <div className={`absolute inset-0 transition-colors duration-[3000ms] ${getOverlayClass(scene.theme)}`}></div>
+                <div className={`absolute inset-0 transition-colors duration-[2000ms] ${getOverlayClass(scene.theme)}`}></div>
               </motion.div>
             </AnimatePresence>
 
@@ -755,7 +737,7 @@ export default function App() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: scene.character && scene.character.includes("Batin") ? 0.35 : 0.7, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 2, ease: "easeOut" }}
+                  transition={{ duration: 1.5, ease: "easeOut" }}
                   className="absolute bottom-[25%] left-1/2 -translate-x-1/2 z-10 pointer-events-none"
                 >
                   <motion.div variants={breatheAnimation} animate="animate" className={`w-72 h-72 md:w-[450px] md:h-[450px] rounded-full overflow-hidden shadow-[0_0_120px_rgba(0,0,0,1)] mask-image: radial-gradient(circle, black 35%, transparent 70%)
@@ -789,7 +771,7 @@ export default function App() {
             initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.5, delay: 0.5 }}
             className="relative z-30 flex items-center justify-center p-4 md:p-12 min-h-[100dvh] py-20"
           >
-            <div className="max-w-3xl w-full border border-[#3f3934] bg-[#0a0a0a]/90 backdrop-blur-xl p-8 md:p-16 shadow-[0_0_80px_rgba(0,0,0,0.9)] relative overflow-hidden my-auto">
+            <div className="max-w-3xl w-full border border-[#3f3934] bg-[#0a0a0a]/90 backdrop-blur-md p-8 md:p-16 shadow-[0_0_80px_rgba(0,0,0,0.9)] relative overflow-hidden my-auto">
               <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-transparent via-[#d4af37] to-transparent opacity-60"></div>
               
               <div className="text-center mb-10">
@@ -823,15 +805,15 @@ export default function App() {
         ) : (
           <div className="relative z-20 flex flex-col w-full max-w-5xl mx-auto p-4 pb-10 md:p-10 pt-24 min-h-[100dvh] pointer-events-none">
             
-            {/* Box Dialog Terapis/Pasien dengan mt-auto agar selalu menekan ke bawah layar */}
-            <div className={`mt-auto pointer-events-auto shrink-0 bg-[#0a0a0a]/80 backdrop-blur-2xl border border-[#ffffff]/10 rounded-2xl p-6 md:p-10 shadow-[0_-10px_60px_rgba(0,0,0,0.8)] relative cursor-pointer group transition-colors duration-1000
+            {/* OPTIMALISASI: Mengganti backdrop-blur-2xl menjadi backdrop-blur-md agar GPU HP tidak jebol */}
+            <div className={`mt-auto pointer-events-auto shrink-0 bg-[#0a0a0a]/80 backdrop-blur-md border border-[#ffffff]/10 rounded-2xl p-6 md:p-10 shadow-[0_-10px_60px_rgba(0,0,0,0.8)] relative cursor-pointer group transition-colors duration-1000 flex flex-col max-h-[50vh]
               ${scene.theme === 'daimonic' ? 'border-red-900/30 shadow-[0_0_50px_rgba(122,16,16,0.1)]' : ''}`} 
               onClick={skipTyping}
             >
-              <div className="absolute top-0 right-0 p-6 opacity-[0.03] text-[#d4af37]"><Feather size={60} strokeWidth={0.5} /></div>
+              <div className="absolute top-0 right-0 p-6 opacity-[0.03] text-[#d4af37] pointer-events-none"><Feather size={60} strokeWidth={0.5} /></div>
               
               {scene.character && (
-                <div className="mb-4 md:mb-6 flex items-center gap-4">
+                <div className="mb-4 md:mb-6 flex items-center gap-4 shrink-0">
                   <div className={`w-1.5 h-1.5 rounded-full ${scene.theme === 'daimonic' ? 'bg-red-500' : scene.character.includes("Dr. Rollo May") ? 'bg-[#d4af37]' : 'bg-[#8c7861]'}`}></div>
                   <span className={`text-[10px] md:text-xs uppercase tracking-[0.35em] font-medium
                     ${scene.theme === 'daimonic' ? 'text-red-400' : scene.character.includes("Dr. Rollo May") ? 'text-[#d4af37]' : 'text-[#a89987]'}`}>
@@ -840,7 +822,7 @@ export default function App() {
                 </div>
               )}
               
-              <div className="min-h-[80px] flex items-start">
+              <div className="flex-1 overflow-y-auto custom-scrollbar pr-2">
                 <p className={`text-lg md:text-3xl leading-[1.8] font-light tracking-wide
                   ${scene.character && scene.character.includes("Batin") ? 'italic text-[#c2b5a3]' : 'text-[#f4f0eb]'}`}>
                   "{displayedText}"
@@ -849,7 +831,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Kotak Pilihan Jawaban - Bebas Tumbuh dan Bisa Di-Scroll Secara Penuh (Full Page) */}
             {!isTyping && !showPopup && scene.choices && (
               <motion.div variants={choiceContainer} initial="hidden" animate="show" 
                 className="mt-6 flex flex-col gap-3 pointer-events-auto shrink-0 pb-10"
@@ -881,7 +862,7 @@ export default function App() {
 
         <AnimatePresence>
           {showPopup && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 bg-[#030303]/90 backdrop-blur-2xl">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 bg-[#030303]/90 backdrop-blur-md">
               <motion.div 
                 initial={{ scale: 0.95, y: 20, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} exit={{ scale: 0.95, opacity: 0, y: -20 }} 
                 transition={{ type: "spring", damping: 25, stiffness: 300 }}
@@ -915,7 +896,7 @@ export default function App() {
 
         <AnimatePresence>
           {activeArchiveModal && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 bg-[#030303]/90 backdrop-blur-2xl">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 bg-[#030303]/90 backdrop-blur-md">
               <motion.div 
                 initial={{ scale: 0.95, y: 20, opacity: 0 }} animate={{ scale: 1, y: 0, opacity: 1 }} exit={{ scale: 0.95, opacity: 0, y: -20 }} 
                 transition={{ type: "spring", damping: 25, stiffness: 300 }}
@@ -944,7 +925,7 @@ export default function App() {
       {/* ========================================================= */}
       {/* AREA KANAN: SIDEBAR JURNAL (TABS) */}
       {/* ========================================================= */}
-      <div className="w-full md:w-[30%] lg:w-[25%] bg-[#080707] min-h-[100dvh] md:h-screen md:overflow-y-auto border-l border-[#1f1c1a] flex flex-col relative z-30 shadow-[-30px_0_60px_rgba(0,0,0,0.9)] custom-scrollbar">
+      <div className="w-full md:w-[30%] lg:w-[25%] bg-[#080707] min-h-[100dvh] md:h-screen md:overflow-y-auto border-l border-[#1f1c1a] flex flex-col relative z-30 shadow-[-30px_0_60px_rgba(0,0,0,0.9)] custom-scrollbar" style={{ WebkitOverflowScrolling: 'touch', transform: 'translateZ(0)' }}>
         
         <div className="flex border-b border-[#1f1c1a] shrink-0 sticky top-0 bg-[#080707] z-10">
           <button 
